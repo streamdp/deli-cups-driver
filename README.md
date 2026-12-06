@@ -1,8 +1,8 @@
 # Deli Printer Cups Driver (Legacy)
 
 Unofficial Debian packaging of the official Deli printer driver originally developed for 
-China Galaxy Kylin Desktop Operating System (银河麒麟). This project aims to bring support 
-for Deli printers to Debian and other compatible Debian-based Linux distributions by 
+China Galaxy Kylin Desktop Operating System ([银河麒麟](https://netdisk.nbdeli.com:4436/v/link/view/97eacaa6a9da404d92ab69443ad8f5b4)).
+This project aims to bring support for Deli printers to Debian and other compatible Debian-based Linux distributions by 
 extracting and packaging only the components required for CUPS printing.
 
 The package includes:
