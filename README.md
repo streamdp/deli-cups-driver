@@ -33,6 +33,12 @@ printing is unavailable or does not provide the expected functionality.
 * **Driver architecture:** Legacy PPD-based
 * **Scope:** Printing only (no scanning or proprietary configuration utilities)
 
+## Tested printers
+
+This package has been tested on Debian 13 with a **Deli M2000DNWs** printer using both IPP and AppSocket.
+It is expected to work with other Deli models as well, though compatibility may vary. The full list of
+available PPD files is in [`src/usr/share/cups/model`](src/usr/share/cups/model).
+
 ## Build
 
 The package contains prebuilt printer filters; building the Debian package does not compile the driver binaries. 
@@ -48,7 +54,6 @@ From the repository root, build the package with:
 ```sh
 cd src
 dpkg-buildpackage -us -uc -b
-cd ..
 ```
 
 The resulting `.deb` package is written to the repository root. The current package metadata targets `amd64`.
@@ -58,7 +63,7 @@ The resulting `.deb` package is written to the repository root. The current pack
 From the repository root, install the built package with:
 
 ```sh
-sudo apt install ./deli-printer-driver_*_amd64.deb
+sudo apt install ../deli-printer-driver_*_amd64.deb
 ```
 
 `apt` installs the package's declared runtime dependencies, including CUPS and Ghostscript. After installation,

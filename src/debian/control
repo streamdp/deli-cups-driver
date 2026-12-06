@@ -4,7 +4,7 @@ Priority: optional
 Maintainer: Alexandr (streamdp) Primak <primak.aa@gmail.com>
 Build-Depends: debhelper-compat (= 13)
 Standards-Version: 4.7.0
-Homepage: <vendor URL>
+Homepage: https://github.com/streamdp/deli-cups-driver
 Rules-Requires-Root: no
 
 Package: deli-printer-driver
