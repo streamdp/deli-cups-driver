@@ -34,7 +34,7 @@ printing is unavailable or does not provide the expected functionality.
 
 ## Tested printers
 
-This package has been tested on Debian 13 with a **Deli M2000DNWs** printer using both IPP and AppSocket.
+This package has been tested on Debian 13 with a **Deli M2000DNWs** printer using both *IPP* and *AppSocket*.
 It is expected to work with other Deli models as well, though compatibility may vary. The full list of
 available PPD files is in [`src/usr/share/cups/model/Deli`](src/usr/share/cups/model/Deli).
 
