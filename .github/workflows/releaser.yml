@@ -45,31 +45,27 @@ jobs:
           fetch-depth: 0
       - name: Configure Git safe directory
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
       - name: Generate Debian changelog
         working-directory: src
         run: |
           set -e
           VERSION="${GITHUB_REF_NAME#v}"
-          PREVIOUS_TAG=$(git describe \
-            --tags \
-            --abbrev=0 \
-            "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          PREVIOUS_TAG=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
           if [ -n "$PREVIOUS_TAG" ]; then
             RANGE="${PREVIOUS_TAG}..${GITHUB_REF_NAME}"
           else
             RANGE="${GITHUB_REF_NAME}"
           fi
+          TEMP_CHANGELOG=$(mktemp)
           {
             echo "deli-printer-driver ($VERSION) trixie; urgency=medium"
             echo
-            git log "$RANGE" \
-              --no-merges \
-              --format='%s' |
+            git log "$RANGE" --no-merges --format='%s' |
             while IFS= read -r MESSAGE; do
-              # Skip empty messages and generic maintenance commits.
               [ -n "$MESSAGE" ] || continue
               case "$MESSAGE" in
-                "Update README.md"|"Initial commit")
+                "Initial commit")
                   continue
                   ;;
               esac
@@ -77,7 +73,14 @@ jobs:
             done
             echo
             echo " -- ${DEBFULLNAME} <${DEBEMAIL}>  $(date -R)"
-          } > debian/changelog
+            echo
+          } > "$TEMP_CHANGELOG"
+          if [ -f debian/changelog ]; then
+            cat debian/changelog >> "$TEMP_CHANGELOG"
+          fi
+          mv "$TEMP_CHANGELOG" debian/changelog
+          echo "Generated Debian changelog:"
+          cat debian/changelog
       - name: Build Debian package
         working-directory: src
         run: |
