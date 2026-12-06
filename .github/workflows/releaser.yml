@@ -1,26 +1,20 @@
 
 name: Build and Release Debian Package
-
 on:
   push:
     tags:
       - '*'
-
 permissions:
   contents: write
-
 jobs:
   build:
     name: Build Debian package
     runs-on: ubuntu-24.04
-
     container:
       image: debian:13
-
     env:
       DEBFULLNAME: ${{ github.actor }}
       DEBEMAIL: "${{ github.actor }}@users.noreply.github.com"
-
     steps:
       - name: Install dependencies
         run: |
@@ -35,56 +29,46 @@ jobs:
             fakeroot \
             libexif12 \
             libjpeg62-turbo
-
       - name: Checkout
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
-
+      - name: Configure Git safe directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Generate Debian changelog
         working-directory: src
         run: |
           set -e
-
           VERSION="${GITHUB_REF_NAME#v}"
-
           PREVIOUS_TAG=$(git describe \
             --tags \
             --abbrev=0 \
             "${GITHUB_REF_NAME}^" 2>/dev/null || true)
-
           if [ -n "$PREVIOUS_TAG" ]; then
             RANGE="${PREVIOUS_TAG}..${GITHUB_REF_NAME}"
           else
             RANGE="${GITHUB_REF_NAME}"
           fi
-
           CHANGELOG=$(git log "$RANGE" \
             --pretty=format:"  * %s" \
             --no-merges)
-
           if [ -z "$CHANGELOG" ]; then
             CHANGELOG="  * Release $VERSION"
           fi
-
           dch --newversion "$VERSION" \
               --distribution trixie \
               --force-distribution \
               "$CHANGELOG"
-
       - name: Build Debian package
         working-directory: src
         run: |
           dpkg-buildpackage -us -uc -b
-
       - name: Collect packages
         run: |
           mkdir -p release
           find . -maxdepth 1 -type f -name '*.deb' \
             -exec cp {} release/ \;
-
           ls -lh release/
-
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:
