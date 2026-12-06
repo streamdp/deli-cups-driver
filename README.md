@@ -87,5 +87,7 @@ at `http://localhost:631`, and select the matching Deli model/PPD.
 This project is licensed under the [MIT License](LICENSE).
 
 ## Disclaimer
-This project is not affiliated with, endorsed by, or sponsored by Deli Group Co., Ltd. All product and company
-names are trademarks of their respective holders and are used solely for identification purposes.
+This project and its software are provided "as is", without warranty of any kind, express or implied, including
+but not limited to the warranties of merchantability, fitness for a particular purpose, and noninfringement. Use
+them at your own risk. This project is not affiliated with, endorsed by, or sponsored by Deli Group Co., Ltd. All
+product and company names are trademarks of their respective holders and are used solely for identification purposes.
