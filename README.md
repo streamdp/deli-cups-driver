@@ -46,9 +46,9 @@ On a Debian-based system, install the packaging tools and dependencies:
 
 ```sh
 sudo apt update
-sudo apt install build-essential debhelper devscripts dpkg-dev fakeroot libcups2t64 libcupsimage2t64 \
-  libcupsfilters1t64 libfontconfig1 liblcms2-2 libjxl0.11 libpng16-16 libdbus-1-3 libtiff6 libxt6 libexif12 \
-  libjpeg62-turbo
+sudo apt install build-essential debhelper devscripts dpkg-dev fakeroot libcups2t64 \
+  libcupsimage2t64 libcupsfilters1t64 libfontconfig1 liblcms2-2 libjxl0.11 libpng16-16 \
+  libdbus-1-3 libtiff6 libxt6 libexif12 libjpeg62-turbo
 ```
 
 From the repository root, build the package with:
