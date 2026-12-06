@@ -42,11 +42,13 @@ available PPD files is in [`src/usr/share/cups/model/Deli`](src/usr/share/cups/m
 ## Build
 
 The package contains prebuilt printer filters; building the Debian package does not compile the driver binaries. 
-On a Debian-based system, install the packaging tools:
+On a Debian-based system, install the packaging tools and dependencies:
 
 ```sh
 sudo apt update
-sudo apt install build-essential debhelper devscripts dpkg-dev
+sudo apt install build-essential debhelper devscripts dpkg-dev fakeroot libcups2t64 libcupsimage2t64 \
+  libcupsfilters1t64 libfontconfig1 liblcms2-2 libjxl0.11 libpng16-16 libdbus-1-3 libtiff6 libxt6 libexif12 \
+  libjpeg62-turbo
 ```
 
 From the repository root, build the package with:
@@ -60,15 +62,27 @@ The resulting `.deb` package is written to the repository root. The current pack
 
 ## Install
 
+### Install from a release
+
+Download the latest `.deb` package for `amd64` from the project's
+[GitHub Releases](https://github.com/streamdp/deli-cups-driver/releases/latest) page. In the directory containing
+the downloaded package, install it with:
+
+```sh
+sudo apt install ./deli-printer-driver_*_amd64.deb
+```
+
+### Install a locally built package
+
 From the repository root, install the built package with:
 
 ```sh
-sudo apt install ../deli-printer-driver_*_amd64.deb
+sudo apt install ./deli-printer-driver_*_amd64.deb
 ```
 
-`apt` installs the package's declared runtime dependencies, including CUPS and Ghostscript. After installation,
-add the printer through your system's printer settings or the CUPS web interface at `http://localhost:631`,
-and select the matching Deli model/PPD.
+In both cases, `apt` installs the package's declared runtime dependencies, including CUPS and Ghostscript. 
+After installation, add the printer through your system's printer settings or the CUPS web interface 
+at `http://localhost:631`, and select the matching Deli model/PPD.
 
 ## License
 This project is licensed under the [MIT License](LICENSE).
