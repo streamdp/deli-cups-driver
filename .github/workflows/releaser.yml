@@ -45,39 +45,45 @@ jobs:
           fetch-depth: 0
       - name: Configure Git safe directory
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-
       - name: Generate Debian changelog
+        shell: bash
         working-directory: src
         run: |
           set -e
-          VERSION="${GITHUB_REF_NAME#v}"
-          PREVIOUS_TAG=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
-          if [ -n "$PREVIOUS_TAG" ]; then
-            RANGE="${PREVIOUS_TAG}..${GITHUB_REF_NAME}"
-          else
-            RANGE="${GITHUB_REF_NAME}"
-          fi
+          CURRENT_TAG="$GITHUB_REF_NAME"
           TEMP_CHANGELOG=$(mktemp)
-          {
-            echo "deli-printer-driver ($VERSION) trixie; urgency=medium"
-            echo
-            git log "$RANGE" --no-merges --format='%s' |
-            while IFS= read -r MESSAGE; do
-              [ -n "$MESSAGE" ] || continue
-              case "$MESSAGE" in
-                "Initial commit")
-                  continue
-                  ;;
-              esac
-              echo "  * ${MESSAGE%.}."
-            done
-            echo
-            echo " -- ${DEBFULLNAME} <${DEBEMAIL}>  $(date -R)"
-            echo
-          } > "$TEMP_CHANGELOG"
-          if [ -f debian/changelog ]; then
-            cat debian/changelog >> "$TEMP_CHANGELOG"
-          fi
+          # Get all tags in descending version order.
+          mapfile -t TAGS < <(
+            git tag --sort=-version:refname
+          )
+          for i in "${!TAGS[@]}"; do
+            TAG="${TAGS[$i]}"
+            VERSION="${TAG#v}"
+            if [ "$i" -lt "$((${#TAGS[@]} - 1))" ]; then
+              PREVIOUS_TAG="${TAGS[$((i+1))]}"
+              RANGE="${PREVIOUS_TAG}..${TAG}"
+            else
+              RANGE="$TAG"
+            fi
+            TAG_DATE=$(git log -1 --format=%cD "$TAG")
+            echo "deli-printer-driver ($VERSION) unstable; urgency=medium" \
+              >> "$TEMP_CHANGELOG"
+            echo >> "$TEMP_CHANGELOG"
+            git log "$RANGE" \
+              --no-merges \
+              --format='%s' |
+            awk '
+              !seen[$0]++ &&
+              $0 != "Initial commit" &&
+              $0 !~ /^Update README\.md$/ {
+                print "  * " $0 "."
+              }
+            ' >> "$TEMP_CHANGELOG"
+            echo >> "$TEMP_CHANGELOG"
+            echo " -- ${DEBFULLNAME} <${DEBEMAIL}>  $TAG_DATE" \
+              >> "$TEMP_CHANGELOG"
+            echo >> "$TEMP_CHANGELOG"
+          done
           mv "$TEMP_CHANGELOG" debian/changelog
           echo "Generated Debian changelog:"
           cat debian/changelog
