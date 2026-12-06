@@ -13,8 +13,8 @@ jobs:
     container:
       image: debian:13
     env:
-      DEBFULLNAME: ${{ github.actor }}
-      DEBEMAIL: "${{ github.actor }}@users.noreply.github.com"
+      DEBFULLNAME: ${{ secrets.DEBFULLNAME }}
+      DEBEMAIL: ${{ secrets.DEBEMAIL }}
     steps:
       - name: Install dependencies
         run: |
@@ -59,16 +59,25 @@ jobs:
           else
             RANGE="${GITHUB_REF_NAME}"
           fi
-          CHANGELOG=$(git log "$RANGE" \
-            --pretty=format:"  * %s" \
-            --no-merges)
-          if [ -z "$CHANGELOG" ]; then
-            CHANGELOG="  * Release $VERSION"
-          fi
-          dch --newversion "$VERSION" \
-              --distribution trixie \
-              --force-distribution \
-              "$CHANGELOG"
+          {
+            echo "deli-printer-driver ($VERSION) trixie; urgency=medium"
+            echo
+            git log "$RANGE" \
+              --no-merges \
+              --format='%s' |
+            while IFS= read -r MESSAGE; do
+              # Skip empty messages and generic maintenance commits.
+              [ -n "$MESSAGE" ] || continue
+              case "$MESSAGE" in
+                "Update README.md"|"Initial commit")
+                  continue
+                  ;;
+              esac
+              echo "  * ${MESSAGE%.}."
+            done
+            echo
+            echo " -- ${DEBFULLNAME} <${DEBEMAIL}>  $(date -R)"
+          } > debian/changelog
       - name: Build Debian package
         working-directory: src
         run: |
