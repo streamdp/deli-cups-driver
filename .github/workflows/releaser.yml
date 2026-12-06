@@ -1,64 +1,90 @@
+
 name: Build and Release Debian Package
 
 on:
   push:
     tags:
-      - '*'
+      - 'v*'
 
 permissions:
   contents: write
 
 jobs:
   build:
+    name: Build Debian package
     runs-on: ubuntu-24.04
+
     container:
       image: debian:13
+
+    env:
+      DEBFULLNAME: "Deli Driver Maintainer"
+      DEBEMAIL: "maintainer@example.com"
+
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
       - name: Install dependencies
         run: |
-          apt update
-          apt install -y build-essential debhelper devscripts dpkg-dev libexif12 libjpeg62-turbo
-      - name: Set Debian package version
-        working-directory: src
-        run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          dch --newversion "$VERSION" \
-              --distribution unstable \
-              --force-distribution \
-              "Release $VERSION"
+          apt-get update
+          apt-get install -y \
+            git \
+            ca-certificates \
+            build-essential \
+            debhelper \
+            devscripts \
+            dpkg-dev \
+            fakeroot \
+            libexif12 \
+            libjpeg62-turbo
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
       - name: Generate Debian changelog
         working-directory: src
         run: |
+          set -e
+
           VERSION="${GITHUB_REF_NAME#v}"
-          # Find previous version tag
-          PREVIOUS_TAG=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+
+          PREVIOUS_TAG=$(git describe \
+            --tags \
+            --abbrev=0 \
+            "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+
           if [ -n "$PREVIOUS_TAG" ]; then
             RANGE="${PREVIOUS_TAG}..${GITHUB_REF_NAME}"
           else
             RANGE="${GITHUB_REF_NAME}"
           fi
-          # Generate changelog entries from commits
+
           CHANGELOG=$(git log "$RANGE" \
             --pretty=format:"  * %s" \
             --no-merges)
+
           if [ -z "$CHANGELOG" ]; then
             CHANGELOG="  * Release $VERSION"
-          fi      
-          # Create new Debian changelog entry
+          fi
+
           dch --newversion "$VERSION" \
-              --distribution unstable \
+              --distribution trixie \
               --force-distribution \
               "$CHANGELOG"
+
       - name: Build Debian package
         working-directory: src
         run: |
           dpkg-buildpackage -us -uc -b
+
       - name: Collect packages
         run: |
           mkdir -p release
-          cp ./*.deb release/
+          find . -maxdepth 1 -type f -name '*.deb' \
+            -exec cp {} release/ \;
+
+          ls -lh release/
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:
