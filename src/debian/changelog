@@ -1,0 +1,5 @@
+deli-printer-driver (1.0.0) unstable; urgency=medium
+
+  * Initial Debian package release.
+
+ -- Alexandr (streamdp) Primak <primak.aa@gmail.com>  Sun, 06 Dec 2026 00:00:00 +0000

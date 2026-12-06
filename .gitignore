@@ -1,0 +1,9 @@
+*.buildinfo
+*.changes
+*.deb
+src/debian/.debhelper/
+src/debian/debhelper-build-stamp
+src/debian/deli-printer-driver.substvars
+src/debian/files
+src/debian/deli-printer-driver/
+*.log

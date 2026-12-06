@@ -1,0 +1,2 @@
+opt/deli/deli-printer-a113/bin/delia113pwg usr/lib/cups/filter/delia113pwg
+opt/deli/deli-printer-a113/bin/delia113raster usr/lib/cups/filter/delia113raster

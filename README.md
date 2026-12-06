@@ -15,8 +15,8 @@ utilities, are intentionally excluded.
 
 ## Why this package?
 
-Some Deli printer models work perfectly with modern driverless printing technologies such 
-as IPP Everywhere. However, driverless printing support may vary between models and 
+Some Deli printer models work perfectly with modern driverless printing technologies such as
+IPP Everywhere. However, driverless printing support may vary between models and
 configurations.
 
 This package provides an alternative for users who need to install and configure their 
@@ -32,3 +32,42 @@ printing is unavailable or does not provide the expected functionality.
 * **Printing system:** CUPS
 * **Driver architecture:** Legacy PPD-based
 * **Scope:** Printing only (no scanning or proprietary configuration utilities)
+
+## Build
+
+The package contains prebuilt printer filters; building the Debian package does not compile the driver binaries. 
+On a Debian-based system, install the packaging tools:
+
+```sh
+sudo apt update
+sudo apt install build-essential debhelper devscripts dpkg-dev
+```
+
+From the repository root, build the package with:
+
+```sh
+cd src
+dpkg-buildpackage -us -uc -b
+cd ..
+```
+
+The resulting `.deb` package is written to the repository root. The current package metadata targets `amd64`.
+
+## Install
+
+From the repository root, install the built package with:
+
+```sh
+sudo apt install ./deli-printer-driver_*_amd64.deb
+```
+
+`apt` installs the package's declared runtime dependencies, including CUPS and Ghostscript. After installation,
+add the printer through your system's printer settings or the CUPS web interface at `http://localhost:631`,
+and select the matching Deli model/PPD.
+
+## License
+This project is licensed under the [MIT License](LICENSE).
+
+## Disclaimer
+This project is not affiliated with, endorsed by, or sponsored by Deli Group Co., Ltd. All product and company
+names are trademarks of their respective holders and are used solely for identification purposes.

@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+#DEBHELPER#
+if [ "$1" = configure ]; then
+    invoke-rc.d --quiet cups try-restart || true
+    udevadm control --reload-rules 2>/dev/null || true
+    ldconfig 2>/dev/null || true
+fi

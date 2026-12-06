@@ -1,0 +1,5 @@
+usr/*
+opt/*
+
+etc/udev/rules.d/60-deli-a113.rules usr/lib/udev/rules.d/
+etc/ld.so.conf.d/

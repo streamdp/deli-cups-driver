@@ -1,0 +1,16 @@
+Source: deli-printer-driver
+Section: text
+Priority: optional
+Maintainer: Alexandr (streamdp) Primak <primak.aa@gmail.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Homepage: <vendor URL>
+Rules-Requires-Root: no
+
+Package: deli-printer-driver
+Architecture: amd64
+Depends: ${shlibs:Depends}, ${misc:Depends}, cups-daemon, ghostscript
+Recommends: cups-filters
+Description: Deli printer drivers for CUPS
+ Deli printer PPD files and custom CUPS filters
+ for various Deli laser printers.
