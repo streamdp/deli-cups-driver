@@ -13,4 +13,4 @@ Depends: ${shlibs:Depends}, ${misc:Depends}, cups-daemon, ghostscript
 Recommends: cups-filters
 Description: Deli printer drivers for CUPS
  Deli printer PPD files and custom CUPS filters
- for various Deli laser printers.
+ for various Deli printers.
