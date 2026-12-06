@@ -26,6 +26,29 @@ jobs:
               --distribution unstable \
               --force-distribution \
               "Release $VERSION"
+      - name: Generate Debian changelog
+        working-directory: src
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          # Find previous version tag
+          PREVIOUS_TAG=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          if [ -n "$PREVIOUS_TAG" ]; then
+            RANGE="${PREVIOUS_TAG}..${GITHUB_REF_NAME}"
+          else
+            RANGE="${GITHUB_REF_NAME}"
+          fi
+          # Generate changelog entries from commits
+          CHANGELOG=$(git log "$RANGE" \
+            --pretty=format:"  * %s" \
+            --no-merges)
+          if [ -z "$CHANGELOG" ]; then
+            CHANGELOG="  * Release $VERSION"
+          fi      
+          # Create new Debian changelog entry
+          dch --newversion "$VERSION" \
+              --distribution unstable \
+              --force-distribution \
+              "$CHANGELOG"
       - name: Build Debian package
         working-directory: src
         run: |
