@@ -18,8 +18,8 @@ jobs:
         uses: actions/checkout@v7
       - name: Install dependencies
         run: |
-          sudo apt update
-          sudo apt install -y build-essential debhelper devscripts dpkg-dev libexif12 libjpeg62-turbo
+          apt update
+          apt install -y build-essential debhelper devscripts dpkg-dev libexif12 libjpeg62-turbo
       - name: Set Debian package version
         working-directory: src
         run: |
