@@ -16,7 +16,7 @@ utilities, are intentionally excluded.
 ## Why this package?
 
 Some Deli printer models work perfectly with modern driverless printing technologies such as
-IPP Everywhere. However, driverless printing support may vary between models and
+*IPP Everywhere*. However, driverless printing support may vary between models and
 configurations.
 
 This package provides an alternative for users who need to install and configure their 
