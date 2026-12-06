@@ -18,8 +18,8 @@ jobs:
       image: debian:13
 
     env:
-      DEBFULLNAME: "Deli Driver Maintainer"
-      DEBEMAIL: "maintainer@example.com"
+      DEBFULLNAME: ${{ github.actor }}
+      DEBEMAIL: "${{ github.actor }}@users.noreply.github.com"
 
     steps:
       - name: Install dependencies
