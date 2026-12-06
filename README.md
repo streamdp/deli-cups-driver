@@ -1,4 +1,4 @@
-# Deli Printer Cups Driver (Legacy)
+# Deli Printer CUPS Driver (Legacy)
 
 Unofficial Debian packaging of the official Deli printer driver originally developed for 
 China Galaxy Kylin Desktop Operating System ([银河麒麟](https://netdisk.nbdeli.com:4436/v/link/view/97eacaa6a9da404d92ab69443ad8f5b4)).
@@ -26,7 +26,6 @@ It may be particularly useful for older printer models or environments where dri
 printing is unavailable or does not provide the expected functionality.
 
 ## Package information
-* **Original driver:** Official Deli driver for China Galaxy Kylin OS
 * **Target platform:** Debian and compatible distributions
 * **Package format:** Debian (.deb)
 * **Printing system:** CUPS
