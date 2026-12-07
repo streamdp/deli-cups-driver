@@ -1,17 +1,29 @@
-
 name: Build and Release Debian Package
+
 on:
   push:
     tags:
       - '*'
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
-  contents: write
+  contents: read
+
+env:
+  DEBIAN_FRONTEND: noninteractive
+
 jobs:
   build:
     name: Build Debian package
     runs-on: ubuntu-24.04
     container:
       image: debian:13
+    defaults:
+      run:
+        shell: bash -euo pipefail {0}
     env:
       DEBFULLNAME: ${{ secrets.DEBFULLNAME }}
       DEBEMAIL: ${{ secrets.DEBEMAIL }}
@@ -19,86 +31,50 @@ jobs:
       - name: Install dependencies
         run: |
           apt-get update
-          apt-get install -y \
-            git \
-            ca-certificates \
-            build-essential \
-            debhelper \
-            devscripts \
-            dpkg-dev \
-            fakeroot \
-            libcups2t64 \
-            libcupsimage2t64 \
-            libcupsfilters1t64 \
-            libfontconfig1 \
-            liblcms2-2 \
-            libjxl0.11 \
-            libpng16-16 \
-            libdbus-1-3 \
-            libtiff6 \
-            libxt6 \
-            libexif12 \
-            libjpeg62-turbo
-      - name: Checkout
-        uses: actions/checkout@v7
+          apt-get install -y --no-install-recommends \
+            git ca-certificates \
+            build-essential debhelper devscripts dpkg-dev fakeroot \
+            libcups2t64 libcupsimage2t64 libcupsfilters1t64 \
+            libdbus-1-3 libexif12 libfontconfig1 libjpeg62-turbo \
+            libjxl0.11 liblcms2-2 libpng16-16 libtiff6 libxt6
+
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
       - name: Configure Git safe directory
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
       - name: Generate Debian changelog
-        shell: bash
+        run: |
+          bash .github/scripts/generate-changelog.sh \
+            "$GITHUB_REF_NAME" src/debian/changelog
+          cat src/debian/changelog
+
+      - name: Build package
         working-directory: src
-        run: |
-          set -e
-          CURRENT_TAG="$GITHUB_REF_NAME"
-          TEMP_CHANGELOG=$(mktemp)
-          # Get all tags in descending version order.
-          mapfile -t TAGS < <(
-            git tag --sort=-version:refname
-          )
-          for i in "${!TAGS[@]}"; do
-            TAG="${TAGS[$i]}"
-            VERSION="${TAG#v}"
-            if [ "$i" -lt "$((${#TAGS[@]} - 1))" ]; then
-              PREVIOUS_TAG="${TAGS[$((i+1))]}"
-              RANGE="${PREVIOUS_TAG}..${TAG}"
-            else
-              RANGE="$TAG"
-            fi
-            TAG_DATE=$(git log -1 --format=%cD "$TAG")
-            echo "deli-printer-driver ($VERSION) unstable; urgency=medium" \
-              >> "$TEMP_CHANGELOG"
-            echo >> "$TEMP_CHANGELOG"
-            git log "$RANGE" \
-              --no-merges \
-              --format='%s' |
-            awk '
-              !seen[$0]++ &&
-              $0 != "Initial commit" &&
-              $0 !~ /^Update README\.md$/ {
-                print "  * " $0 "."
-              }
-            ' >> "$TEMP_CHANGELOG"
-            echo >> "$TEMP_CHANGELOG"
-            echo " -- ${DEBFULLNAME} <${DEBEMAIL}>  $TAG_DATE" \
-              >> "$TEMP_CHANGELOG"
-            echo >> "$TEMP_CHANGELOG"
-          done
-          mv "$TEMP_CHANGELOG" debian/changelog
-          echo "Generated Debian changelog:"
-          cat debian/changelog
-      - name: Build Debian package
-        working-directory: src
-        run: |
-          dpkg-buildpackage -us -uc -b
-      - name: Collect packages
-        run: |
-          mkdir -p release
-          find . -maxdepth 1 -type f -name '*.deb' \
-            -exec cp {} release/ \;
-          ls -lh release/
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v3
+        run: dpkg-buildpackage -us -uc -b
+
+      - name: Upload package
+        uses: actions/upload-artifact@v7
+        with:
+          name: debian-packages
+          path: ./*.deb
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: debian-packages
+          path: release
+
+      - uses: softprops/action-gh-release@v3
         with:
           files: release/*.deb
           generate_release_notes: true
